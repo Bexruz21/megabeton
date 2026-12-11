@@ -22,12 +22,14 @@ export async function POST(request: Request) {
       (grade && !grades.includes(grade)) || (body.volume && !volume) ||
       (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < localDate() ||
        !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date))) return fail(400)
+  // Keep historical quotes in the original, two-grade column. New cash
+  // quotes use cash_grade and never add a delivery charge to estimate_uzs.
   const unit = grade ? prices[grade] : null
   const sum = unit && volume ? Math.round(unit * volume) : null
   const id = crypto.randomUUID()
   try {
     const result = await env.DB.prepare(`
-      INSERT INTO orders (id, name, phone, address, delivery_date, grade, volume_m3, unit_price_uzs, estimate_uzs, language)
+      INSERT INTO orders (id, name, phone, address, delivery_date, cash_grade, volume_m3, unit_price_uzs, estimate_uzs, language)
       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       WHERE NOT EXISTS (SELECT 1 FROM orders WHERE phone = ? AND created_at >= datetime('now','-30 seconds'))
     `).bind(id, name, phone, address || null, date || null, grade || null, volume, unit, sum, body.lang === 'ru' ? 'ru' : 'uz', phone).run()

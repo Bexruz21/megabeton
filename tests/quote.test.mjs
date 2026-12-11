@@ -15,7 +15,7 @@ test('Uzunlik va en, uchta kasr xonasi, oldindan hisoblangan hajm',()=>{
 })
 test('Noto‘g‘ri yoki bo‘sh qiymatlarda natija yo‘q',()=>{
   for(const v of ['0','-10','NaN','1.1.0','1e3','','.','0.0004','0x27','10000001']) assert.equal(quote({...base,area:v}),null)
-  assert.equal(quote({...base,grade:'M250'}),null)
+  assert.equal(quote({...base,grade:'M500'}),null)
   assert.equal(quote({...base,reserve:3}),null)
   assert.equal(decimal('0,101',100),.101)
 })
@@ -24,4 +24,12 @@ test('Mahalliy va xalqaro telefon formati',()=>{
   assert.equal(uzbekPhone('90 000 00 00'),'+998900000000')
   assert.equal(uzbekPhone('123'),null)
   assert.match(localDate(),/^\d{4}-\d{2}-\d{2}$/)
+})
+test('Barcha 8 marka uchun naqd tarif, yetkazishsiz',()=>{
+  const rates = {M100:380000, M150:395000, M200:430000, M250:460000, M300:500000, M350:540000, M400:560000, M450:580000}
+  assert.deepEqual(prices,rates)
+  for (const [grade,price] of Object.entries(rates)){
+    assert.equal(quote({...base,grade,mode:'volume',volume:'1'}).total,price)
+    assert.equal(quote({...base,grade,mode:'sides',length:'8',width:'10',depth:'12,5',reserve:5}).total,Math.round(price*10.5))
+  }
 })

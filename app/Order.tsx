@@ -51,7 +51,7 @@ export default function Order({ preset, close, ru }: {preset: OrderPreset, close
         <button className="btn primary" onClick={close}>{t('Yopish','Закрыть')}</button>
       </div> : <>
       <h2 id="order-title">{t('Buyurtma berish','Оставить заявку')}</h2>
-      <p>{t('Ismingiz va raqamingizni qoldiring. Yetkazish vaqtini telefon orqali kelishamiz.', 'Оставьте имя и номер телефона. Время доставки согласуем по телефону.')}</p>
+      <p>{t('Ism va telefon raqamingizni qoldiring. Yetkazish narxi va vaqtini siz bilan kelishamiz.', 'Оставьте имя и номер телефона. Согласуем с вами стоимость и время доставки.')}</p>
       <form onSubmit={send} onChange={()=>setError('')}>
         <input type="text" className="honey" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true"/>
         <div className="formrow">
@@ -69,7 +69,11 @@ export default function Order({ preset, close, ru }: {preset: OrderPreset, close
           <label>{t('Obyekt manzili','Адрес объекта')}<input name="address" maxLength={180} placeholder={t('Buxoro, ko‘cha yoki mo‘ljal','Бухара, улица или ориентир')}/></label>
           <label>{t('Quyish sanasi','Дата заливки')}<input name="date" type="date" min={localDate()}/></label>
         </div>
-        {!!(grade && m3) && <div className="modal-price">{t('Taxminiy jami','Ориентировочно')} <strong>{numberText(Math.round(prices[grade]*m3!))} {t('so‘m','сум')}</strong></div>}
+        <div className="modal-price" aria-live="polite">
+          {grade && <div><span>{grade} · 1 {t('m³','м³')}</span><strong>{numberText(prices[grade])} {t('so‘m','сум')}</strong></div>}
+          {grade && m3 && <div><span>{t('Beton uchun naqd to‘lov','Бетон за наличные')}</span><strong>{numberText(Math.round(prices[grade]*m3))} {t('so‘m','сум')}</strong></div>}
+          <span>{t('Narxlar naqd to‘lov uchun. Yetkazish alohida hisoblanadi.', 'Цены указаны при оплате наличными. Доставка оплачивается отдельно.')}</span>
+        </div>
         <p className="small">{t('Ma’lumotlaringizdan faqat buyurtma bo‘yicha bog‘lanish uchun foydalanamiz.', 'Данные нужны только для связи с вами по заявке.')}</p>
         {error && <div className="error" role="alert">{error} <a href="tel:+998972960707">+998 97 296 07 07</a></div>}
         <button className="btn primary wide" type="submit" disabled={pending}>{pending?<><LoaderCircle className="spin"/>{t('Yuborilmoqda…','Отправляем…')}</>:t('So‘rovni yuborish','Отправить заявку')}</button>

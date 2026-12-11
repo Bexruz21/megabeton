@@ -1,5 +1,14 @@
-// 1 m³ uchun so‘mdagi narx. Buxoro shahri bo‘ylab yetkazish kiradi.
-export const prices = { M300: 300_000, M350: 300_000 } as const
+// Bir kub metr uchun naqd narx, so‘mda. Yetkazish alohida hisoblanadi.
+export const prices = {
+  M100: 380_000,
+  M150: 395_000,
+  M200: 430_000,
+  M250: 460_000,
+  M300: 500_000,
+  M350: 540_000,
+  M400: 560_000,
+  M450: 580_000,
+} as const
 export type Grade = keyof typeof prices
 export const grades = Object.keys(prices) as Grade[]
 export const reserves = [0, 5, 10] as const

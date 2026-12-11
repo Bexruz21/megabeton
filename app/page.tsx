@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Phone, Menu, X, MapPin, Calculator as CalcIcon, ChevronDown, Clock3, ShieldCheck, Award, Truck, Globe2, Play, Check, Headphones } from 'lucide-react'
 import { prices, grades, numberText, type Grade } from '../lib/concrete'
 import Calculator from './Calculator'
+import { Guide, Questions } from './Guide'
 import Order, { type OrderPreset } from './Order'
 
 const instagram = 'https://www.instagram.com/megabeton_buxoro/'
@@ -46,7 +47,7 @@ export default function Home() {
     const scroll = () => {
       const position=window.scrollY+Math.max(100,window.innerHeight*.29)
       let current=links[0]?.id
-      for (const section of links) if (section.offsetTop<=position) current=section.id==='hisob'?'kalkulyator':section.id
+      for (const section of links) if (section.offsetTop<=position) current=section.id
       if (document.body.scrollHeight-window.innerHeight-window.scrollY<4) current='aloqa'
       setActive(current)
     }
@@ -56,11 +57,11 @@ export default function Home() {
     scroll()
     return ()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',key);window.removeEventListener('scroll',scroll)}
   },[])
-  const nav=[['bosh-sahifa',t('Bosh sahifa','Главная')],['markalar',t('Beton markalari','Марки бетона')],['kalkulyator',t('Kalkulyator','Калькулятор')],['biz-haqimizda',t('Biz haqimizda','О нас')],['aloqa',t('Aloqa','Контакты')]]
+  const nav=[['bosh-sahifa',t('Bosh sahifa','Главная')],['markalar',t('Narxlar','Цены')],['kalkulyator',t('Kalkulyator','Калькулятор')],['buyurtma',t('Buyurtma','Заказ')],['biz-haqimizda',t('Zavod','Завод')],['savollar',t('Savollar','Вопросы')],['aloqa',t('Aloqa','Контакты')]]
   const benefits=[
     {icon:Award,heading:t('7 yillik tajriba','7 лет опыта'),sub:t('Beton ishlab chiqarishda','В производстве бетона')},
     {icon:ShieldCheck,heading:t('Sifat nazorati','Контроль качества'),sub:t('Har bir bosqichda','На каждом этапе')},
-    {icon:Truck,heading:t('Yetkazib berish','Доставка'),sub:t('Shahar bo‘ylab narxga kiradi','По городу входит в цену')},
+    {icon:Truck,heading:t('Yetkazib berish','Доставка'),sub:t('Alohida hisoblanadi','Оплачивается отдельно')},
     {icon:Clock3,heading:t('24/7 ish tartibi','Работаем 24/7'),sub:t('Dam olish kunlarisiz','Без выходных')}
   ]
   return <div className={ru?'site ru':'site'} lang={ru?'ru':'uz'}>
@@ -91,7 +92,7 @@ export default function Home() {
           <div className="headline">
             <div className="eyebrow"><i/>{t('To‘g‘ridan to‘g‘ri zavoddan','Напрямую с завода')}</div>
             <h1>{t('Buxoroda','Готовый бетон')}<em>{t('Tayyor beton','в Бухаре')}</em></h1>
-            <p>{t('M300 va M350 markali betonni Buxoro shahri bo‘ylab yetkazib beramiz. Yetkazish narxga kiradi.','Доставляем бетон марок М300 и М350 по Бухаре. Доставка по городу входит в стоимость.')}</p>
+            <p>{t('M100 dan M450 gacha. Naqd narx 1 m³ uchun ','Бетон М100–М450 за наличные от ')}<strong>{numberText(Math.min(...Object.values(prices)))} {t('so‘mdan','сум за 1 м³')}</strong>. {t('Yetkazish alohida hisoblanadi.','Доставка оплачивается отдельно.')}</p>
             <div className="actions">
               <button className="btn primary" onClick={()=>open({})}><Phone size={20}/>{t('Buyurtma berish','Оставить заявку')}</button>
               <a href="#kalkulyator" className="btn outline"><CalcIcon size={21}/>{t('Narxni hisoblash','Рассчитать цену')}</a>
@@ -103,20 +104,22 @@ export default function Home() {
         <div className="benefit" key={heading}><Icon strokeWidth={1.65}/><div><b>{heading}</b><span>{sub}</span></div></div>)}</div>
       </div>
       <section className="section wrap grades" id="markalar" data-nav>
-        <div className="section-head"><h2>{t('Beton','Марки')} <em>{t('markalari','бетона')}</em></h2>
-          <p>{t('Qurilish loyihangizda ko‘rsatilgan markani tanlang.','Выберите марку, указанную в вашем проекте.')}</p></div>
-        <div className="products">
-          {grades.map(g=><article className="product" key={g}>
-            <div className={'sample '+g} aria-hidden="true"/>
-            <div className="product-info">
-              <h3>{g}</h3>
-              <p><b>{numberText(prices[g])}</b> {t('so‘m / m³','сум / м³')}</p>
-              <a href="#kalkulyator" onClick={()=>setGrade(g)} className="btn outline"><CalcIcon size={18}/>{t('Hisoblash','Рассчитать')}</a>
-            </div>
-          </article>)}
+        <div className="grade-intro">
+          <h2>{t('Beton','Цены на')} <em>{t('narxlari','бетон')}</em></h2>
+          <p>{t('1 m³ betonning naqd narxi. Yetkazib berish haqi manzilga qarab alohida hisoblanadi.', 'Стоимость 1 м³ при оплате наличными. Доставка рассчитывается отдельно по адресу объекта.')}</p>
+          <img className="samples" src="/images/markalar.webp" loading="lazy" alt={t('M300 va M350 beton namunalari','Образцы бетона М300 и М350')} width="1774" height="887"/>
+        </div>
+        <div className="rate-list">
+          <div className="rate-head"><span>{t('Marka','Марка')}</span><span>{t('Naqd narx / 1 m³','Наличные / 1 м³')}</span></div>
+          {grades.map(g=><a key={g} className="rate-row" aria-label={g + ' · ' + numberText(prices[g]) + t(' so‘m. Hisoblash',' сум. Рассчитать')} href="#kalkulyator" onClick={()=>setGrade(g)}>
+            <b>{g}</b>
+            <span><strong>{numberText(prices[g])}</strong> {t('so‘m','сум')}</span>
+            <span className="rate-action"><CalcIcon size={17}/><span>{t('Hisoblash','Рассчитать')}</span></span>
+          </a>)}
         </div>
       </section>
-      <div data-nav id="hisob"><Calculator ru={ru} grade={grade} choose={setGrade} open={open}/></div>
+      <Calculator ru={ru} grade={grade} choose={setGrade} open={open}/>
+      <Guide ru={ru} onOrder={()=>open({})}/>
       <section id="biz-haqimizda" data-nav className="wrap section about">
         <div className="section-head">
           <h2>{t('Zavod','Жизнь')} <em>{t('hayoti','завода')}</em></h2>
@@ -129,6 +132,7 @@ export default function Home() {
           </a>)}
         </div>
       </section>
+      <Questions ru={ru}/>
       <section id="aloqa" data-nav className="contact">
         <div className="wrap contact-grid">
           <div><h2>{t('Beton kerakmi?','Нужен бетон?')}</h2>

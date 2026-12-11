@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { CircleCheck, Info, Check, Calculator as CalculatorIcon } from 'lucide-react'
+import { Truck, Info, Calculator as CalculatorIcon } from 'lucide-react'
 import { grades, numberText, prices, quote, reserves, type Grade, type Mode } from '../lib/concrete'
 import type { OrderPreset } from './Order'
 
@@ -19,7 +19,7 @@ export default function Calculator({ru, grade, choose, open}: {ru:boolean, grade
       <span>{unit}</span>
     </span></label>
   }
-  return <section id="kalkulyator" className="calc-section section">
+  return <section id="kalkulyator" data-nav className="calc-section section">
     <div className="wrap">
       <h2>{t('Beton','Калькулятор')} <em>{t('kalkulyatori','бетона')}</em></h2>
       <div className="calculator">
@@ -32,7 +32,9 @@ export default function Calculator({ru, grade, choose, open}: {ru:boolean, grade
           </div>
           <fieldset>
             <legend>{t('Beton markasi','Марка бетона')}</legend>
-            <div className="grade-options">{grades.map(g=><button key={g} onClick={()=>choose(g)} aria-pressed={g===grade}><strong>{g}</strong> <span>{numberText(prices[g])} {money}/{unit}</span> <i>{g===grade&&<Check size={13} strokeWidth={3}/>}</i></button>)}</div>
+            <div className="grade-options">{grades.map(g=>
+              <button key={g} onClick={()=>choose(g)} aria-pressed={g===grade}>{g}</button>
+            )}</div>
           </fieldset>
           <fieldset className="reserve">
             <legend>{t('Qo‘shimcha zaxira','Запас бетона')}</legend>
@@ -42,14 +44,15 @@ export default function Calculator({ru, grade, choose, open}: {ru:boolean, grade
         <div className="result grid-bg">
           <div className="result-top"><CalculatorIcon size={23}/>{t('Hisob natijasi','Результат расчёта')}</div>
           <div className="total" aria-live="polite">
+            <div className="net unit-price"><span>{grade} · 1 {unit}</span><b>{numberText(prices[grade])} {money}</b></div>
             <div className="net">{t('Sof hajm','Объём без запаса')} <b>{result?numberText(result.net):'—'} {unit}</b></div>
             <div className="net">{t('Zaxira','Запас')} <b>{reserve}%</b></div>
             <div className="net">{t('Jami hajm','Итоговый объём')} <b>{result?numberText(result.volume):'—'} {unit}</b></div>
             <hr/>
-            <span>{t('Taxminiy summa','Ориентировочная сумма')}</span>
+            <span>{t('Beton uchun naqd to‘lov','Стоимость бетона за наличные')}</span>
             <strong>{result?numberText(result.total):'—'} <small>{money}</small></strong>
           </div>
-          {result?<p><CircleCheck size={18}/>{t('Buxoro shahri bo‘ylab yetkazish narxga kiradi.','Доставка по Бухаре включена.')}</p>:<p role="alert">{t('O‘lchamlarni tekshiring. Noldan katta son kiriting, kasr qismi 3 xonagacha.','Проверьте размеры. Введите положительные числа до 3 знаков после запятой.')}</p>}
+          {result?<p><Truck size={20}/>{t('Yetkazish narxi manzilga qarab alohida hisoblanadi.','Доставку рассчитаем отдельно по адресу объекта.')}</p>:<p role="alert">{t('O‘lchamlarni tekshiring. Noldan katta son kiriting, kasr qismi 3 xonagacha.','Проверьте размеры. Введите положительные числа до 3 знаков после запятой.')}</p>}
           <button className="btn white wide" disabled={!result} onClick={()=>result&&open({grade,volume:result.volume})}>{t('Buyurtma berish','Оставить заявку')}</button>
         </div>
       </div>

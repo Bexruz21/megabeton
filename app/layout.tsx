@@ -2,12 +2,13 @@ import type { Metadata } from 'next'
 import './fonts.css'
 import './globals.css'
 import './responsive.css'
+import './catalog.css'
 
 export const metadata: Metadata = {
-  title: 'MegaBeton Buxoro — M300 va M350 tayyor beton',
-  description: 'Buxoroda tayyor beton buyurtma qiling. Maydon va qalinlik bo‘yicha hajmni, yetkazib berish bilan jami narxni hisoblang. Zavod 24/7 ishlaydi.',
+  title: 'MegaBeton Buxoro — M100–M450 tayyor beton narxlari',
+  description: 'Buxoroda tayyor beton buyurtma qiling. Hajm va naqd to‘lov uchun beton narxini hisoblang. Yetkazib berish alohida hisoblanadi. Zavod 24/7 ishlaydi.',
   icons: { icon: '/favicon.svg' },
-  openGraph: { title: 'MegaBeton | Buxoroda tayyor beton', description: 'M300 va M350. Hajm va narx kalkulyatori.', images: ['/images/megabeton.webp'] },
+  openGraph: { title: 'MegaBeton | Buxoroda tayyor beton', description: 'M100–M450. Naqd narxlar va beton hajmi kalkulyatori. Yetkazish alohida.', images: ['/images/megabeton.webp'] },
 }
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
