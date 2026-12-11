@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers'
+import { saveOrder } from '#order-store'
 import { decimal, grades, localDate, maxVolume, prices, uzbekPhone, type Grade } from '../../../lib/concrete'
 
 const fail = (status: number) => Response.json({ok: false}, {status})
@@ -22,19 +22,16 @@ export async function POST(request: Request) {
       (grade && !grades.includes(grade)) || (body.volume && !volume) ||
       (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < localDate() ||
        !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date))) return fail(400)
-  // Keep historical quotes in the original, two-grade column. New cash
-  // quotes use cash_grade and never add a delivery charge to estimate_uzs.
   const unit = grade ? prices[grade] : null
   const sum = unit && volume ? Math.round(unit * volume) : null
   const id = crypto.randomUUID()
   try {
-    const result = await env.DB.prepare(`
-      INSERT INTO orders (id, name, phone, address, delivery_date, cash_grade, volume_m3, unit_price_uzs, estimate_uzs, language)
-      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-      WHERE NOT EXISTS (SELECT 1 FROM orders WHERE phone = ? AND created_at >= datetime('now','-30 seconds'))
-    `).bind(id, name, phone, address || null, date || null, grade || null, volume, unit, sum, body.lang === 'ru' ? 'ru' : 'uz', phone).run()
-    if (!result.success) return fail(503)
-    if (!result.meta.changes) return fail(429)
+    const saved = await saveOrder({
+      id, name, phone, address: address || null, delivery_date: date || null,
+      cash_grade: grade || null, volume_m3: volume, unit_price_uzs: unit,
+      estimate_uzs: sum, language: body.lang === 'ru' ? 'ru' : 'uz',
+    })
+    if (!saved) return fail(429)
     return Response.json({ok:true, id: id.split('-')[0].toUpperCase()}, { status: 201 })
   } catch { return fail(503) }
 }

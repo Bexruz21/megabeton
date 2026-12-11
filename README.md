@@ -1,6 +1,6 @@
 # MegaBeton Buxoro
 
-Buxoro shahri uchun tayyor beton landing sahifasi. O‘zbekcha va ruscha interfeys, kalkulyator va D1 bazasiga so‘rov yuboruvchi forma.
+Buxoro shahri uchun tayyor beton landing sahifasi. O‘zbekcha va ruscha interfeys, kalkulyator va buyurtma formasi.
 
 ## Narxlar
 
@@ -10,11 +10,19 @@ Buxoro shahri uchun tayyor beton landing sahifasi. O‘zbekcha va ruscha interfe
 
 Tekis qatlam uchun maydon (m²) × qalinlik (sm) / 100. Maydon uzunlik × en orqali ham topiladi. O‘lchamlar aniq bo‘lsa geometrik hajm aniq hisoblanadi. Notekislik yoki to‘kilish sababli amaldagi sarf farq qilishi mumkin. Ixtiyoriy 0, 5 yoki 10 foiz zaxira qo‘shilgach, summa hisoblanishidan oldin hajm yuqoriga 0,001 m³ gacha yaxlitlanadi.
 
-## So‘rovlar
+## Vercel
+
+`master` tarmog‘i Vercel’da `vercel.json` orqali `npm run build:vercel` buyrug‘i bilan yig‘iladi. Bu Next.js uchun `.next` katalogini yaratadi. Lokal sinov uchun `npm ci`, `npm run build:vercel` va `npm run start:vercel` buyruqlarini ketma-ket bajaring.
+
+Vercel’dagi arizalarni loyiha panelining **Storage → megabeton-orders → orders** papkasidan ko‘rish mumkin. Yopiq Blob omborida har bir ariza alohida JSON faylida saqlanadi. Sana va vaqt UTC bo‘yicha. Ariza raqami fayldagi `id` maydonining dastlabki 8 belgisiga mos keladi.
+
+Forma uchun loyihaga **Private** turidagi Vercel Blob omborini ulang. Server `BLOB_READ_WRITE_TOKEN` o‘zgaruvchisidan foydalanadi. Uni Git’ga yoki brauzer kodiga qo‘shmang. Ombor ishlamasa, sayt so‘rov qabul qilinganini tasdiqlamaydi. Vercel va Sites arizalari alohida saqlanadi.
+
+## Sites so‘rovlari
 
 Sites ma’lumotlar bazasidagi `orders` jadvalini egasi ko‘ra oladi. Chat orqali ham “MegaBeton saytidagi yangi buyurtmalarni ko‘rsat” deb so‘rash mumkin. Vaqt bazada UTC bo‘yicha. Ochiq ro‘yxat API yo‘q. Telefon yoki messenjerga avtomatik xabar yuborilmaydi. Yangi so‘rovda narx serverda qayta hisoblanadi. Naqd narxdagi marka `cash_grade` ustunida saqlanadi. Avvalgi buyurtmalarning `grade` ustuni o‘zgarishsiz qoladi. Umumiy hisobotda `COALESCE(cash_grade, grade)` ishlating.
 
-## Lokal ishga tushirish
+## Sites versiyasini lokal ishga tushirish
 
 Node.js 22.13 yoki yangiroq versiya. Loyiha katalogidan quyidagilarni bajaring.
 
@@ -28,7 +36,7 @@ npm run dev
 
 Har bir SQL migratsiyasi tartib bilan bir marta bajariladi. Lokal va Sites bazalari mustaqil.
 
-Sinov uchun Node.js 24 yoki yangiroq versiyada `node --test tests/quote.test.mjs` buyrug‘ini ishlating.
+Kalkulyator va ariza saqlash sinovlari uchun Node.js 24 yoki yangiroq versiyada `node --test tests/*.test.mjs` buyrug‘ini ishlating. Sinovlar haqiqiy omborga ariza yozmaydi.
 
 ## Manbalar
 
