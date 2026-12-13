@@ -1,1 +1,0 @@
-ALTER TABLE orders ADD COLUMN cash_grade TEXT CHECK (cash_grade IN ('M100', 'M150', 'M200', 'M250', 'M300', 'M350', 'M400', 'M450'));

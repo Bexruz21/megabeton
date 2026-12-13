@@ -1,47 +1,39 @@
-# MegaBeton Buxoro
+# Mega Beton Buxoro
 
-Buxoro shahri uchun tayyor beton landing sahifasi. O‘zbekcha va ruscha interfeys, kalkulyator va buyurtma formasi.
+Лендинг бухарского филиала. По умолчанию открывается на узбекском. Выбранный язык хранится в localStorage. Стек — React, Vinext, Motion, Three.js и Cloudflare D1.
 
-## Narxlar
+## Обновление данных
 
-`lib/concrete.ts` boshidagi `prices` obyektida M100 dan M450 gacha sakkizta markaning naqd narxlarini alohida tahrirlang. Barcha qiymatlar 1 m³ uchun so‘mda. Beton summasiga yetkazib berish haqi kirmaydi. Yangilagach, saytni qayta yig‘ib nashr qiling. Oldingi so‘rovlarda o‘sha paytdagi narx saqlanadi.
+- В app/data.ts находятся 8 цен за 1 м³ в сумах при оплате наличными без доставки, телефонные номера и Instagram.
+- В app/page.tsx находятся тексты, переключение языка и интерфейс.
+- В app/viewer.ts находятся интерактивная модель и запасной рендер без WebGL. Высота и ширина очень тонких элементов на экране визуально увеличены для читаемости. На числовой расчёт это не влияет.
+- В public/ лежат логотип, шрифты, изображения и два видео филиала с Instagram. В app/brand.tsx находятся навигация, раздел о заводе, иллюстрации процесса и подвал. Главная открывает https://www.instagram.com/p/DcyrOHnNXvN/, раздел о заводе — https://www.instagram.com/p/DdGJA3ltol3/. Ролики воспроизводятся с сайта. В плеере есть ссылки на первоисточники. Главное изображение миксера и завода — рекламная визуализация. Использованы фирменный знак и видео заказчика.
 
-## Hisoblash
+## Расчёт
 
-Tekis qatlam uchun maydon (m²) × qalinlik (sm) / 100. Maydon uzunlik × en orqali ham topiladi. O‘lchamlar aniq bo‘lsa geometrik hajm aniq hisoblanadi. Notekislik yoki to‘kilish sababli amaldagi sarf farq qilishi mumkin. Ixtiyoriy 0, 5 yoki 10 foiz zaxira qo‘shilgach, summa hisoblanishidan oldin hajm yuqoriga 0,001 m³ gacha yaxlitlanadi.
+Для плиты объём равен произведению длины, ширины и толщины. Для замкнутой прямоугольной ленты из внешней площади вычитается внутренний прямоугольник. Внутренние несущие ленты, проёмы, сваи и другие элементы отдельно. Высота и ширина ленты задаются в сантиметрах, наружные размеры в метрах. Объём с выбранным запасом округляется вверх до 0,001 м³. Марку и конструктивные размеры определяют по проекту.
+
+## Заявки
+
+POST /api/orders проверяет ввод и пересчитывает стоимость на сервере. Публичного чтения списка нет. Автоматическая пересылка в мессенджеры и CRM не подключена.
+
+На Vercel заявки сохраняются в закрытом хранилище Vercel Blob, в папке `orders`. Требуется подключение хранилища типа Private через серверную переменную `BLOB_READ_WRITE_TOKEN`. Повторные заявки с одного номера ограничены интервалом 30 секунд. Формат ранее сохранённых файлов остаётся прежним.
+
+В Sites владелец видит заявки в таблице `orders` привязанной базы D1. Хранилища двух платформ независимы. Схема в `drizzle/0000_orders.sql` предназначена для новой базы. Для переноса старой базы с другими столбцами нужна отдельная миграция.
 
 ## Vercel
 
-`master` tarmog‘i Vercel’da `vercel.json` orqali `npm run build:vercel` buyrug‘i bilan yig‘iladi. Bu Next.js uchun `.next` katalogini yaratadi. Lokal sinov uchun `npm ci`, `npm run build:vercel` va `npm run start:vercel` buyruqlarini ketma-ket bajaring.
+Сборка ветки `master` использует Next.js и настройки `vercel.json`. Для локальной проверки запустите `npm ci`, `npm run build:vercel` и `npm run start:vercel`. Для проверки расчётов и записи в локальную имитацию хранилища используйте `node --test tests/*.test.mjs` на Node.js 24 или новее.
 
-Vercel’dagi arizalarni loyiha panelining **Storage → megabeton-orders → orders** papkasidan ko‘rish mumkin. Yopiq Blob omborida har bir ariza alohida JSON faylida saqlanadi. Sana va vaqt UTC bo‘yicha. Ariza raqami fayldagi `id` maydonining dastlabki 8 belgisiga mos keladi.
+## Локальный запуск Sites
 
-Forma uchun loyihaga **Private** turidagi Vercel Blob omborini ulang. Server `BLOB_READ_WRITE_TOKEN` o‘zgaruvchisidan foydalanadi. Uni Git’ga yoki brauzer kodiga qo‘shmang. Ombor ishlamasa, sayt so‘rov qabul qilinganini tasdiqlamaydi. Vercel va Sites arizalari alohida saqlanadi.
+Установите Node.js 22.13 или новее. Выполните в каталоге проекта следующие команды.
 
-## Sites so‘rovlari
-
-Sites ma’lumotlar bazasidagi `orders` jadvalini egasi ko‘ra oladi. Chat orqali ham “MegaBeton saytidagi yangi buyurtmalarni ko‘rsat” deb so‘rash mumkin. Vaqt bazada UTC bo‘yicha. Ochiq ro‘yxat API yo‘q. Telefon yoki messenjerga avtomatik xabar yuborilmaydi. Yangi so‘rovda narx serverda qayta hisoblanadi. Naqd narxdagi marka `cash_grade` ustunida saqlanadi. Avvalgi buyurtmalarning `grade` ustuni o‘zgarishsiz qoladi. Umumiy hisobotda `COALESCE(cash_grade, grade)` ishlating.
-
-## Sites versiyasini lokal ishga tushirish
-
-Node.js 22.13 yoki yangiroq versiya. Loyiha katalogidan quyidagilarni bajaring.
-
-```sh
-npm run install:ci
+~~~sh
+npm ci
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_orders.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_cash_grades.sql
-npm run dev
-```
+npm start -- --port 52473
+~~~
 
-Har bir SQL migratsiyasi tartib bilan bir marta bajariladi. Lokal va Sites bazalari mustaqil.
-
-Kalkulyator va ariza saqlash sinovlari uchun Node.js 24 yoki yangiroq versiyada `node --test tests/*.test.mjs` buyrug‘ini ishlating. Sinovlar haqiqiy omborga ariza yozmaydi.
-
-## Manbalar
-
-- https://www.instagram.com/megabeton_buxoro/ — brend uslubi, tajriba, videolar va muqovalar
-- https://www.instagram.com/megabeton_buxoro/reel/DgzO3ZiNkCj/ — Buxoro shahri bo‘ylab yetkazib berish, telefonlar
-- https://2gis.uz/bukhara/firm/70000001082976939 — xarita, ish vaqti
-- Mikser, beton quyish jarayoni va beton namunalari ImageGen orqali tayyorlangan illyustratsiyalar. Logotip Instagram namunasi asosida vektorda qayta chizilgan.
-- Anton, Oswald va Manrope shriftlarining litsenziyalari public/fonts ichida.
+Откройте http://127.0.0.1:52473. База при локальной разработке отделена от размещённой версии. При переносе подключите свою базу с именем привязки DB и выполните миграцию из drizzle. Каталог .openai в переносимой копии содержит только конфигурацию привязки.
